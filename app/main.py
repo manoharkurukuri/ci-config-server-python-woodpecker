@@ -136,8 +136,17 @@ def create_app(
 
         except Exception as exc:
             logger.warning(
-                "Signature verification failed: %s",
+                "Signature verification failed: %s: %s",
                 type(exc).__name__,
+                str(exc),
+            )
+
+            logger.warning(
+                "Signature headers present: "
+                "signature=%s signature_input=%s digest=%s",
+                "signature" in request.headers,
+                "signature-input" in request.headers,
+                "content-digest" in request.headers,
             )
 
             raise HTTPException(
