@@ -159,13 +159,38 @@ def create_app(
                 ConfigRequest.model_validate_json(body)
             )
 
-        except ValidationError:
+        except ValidationError as exc:
+            errors = [
+                {
+                    "field": ".".join(
+                        str(part) for part in error["loc"]
+                    ),
+                    "type": error["type"],
+                }
+                for error in exc.errors(
+                    include_input=False,
+                    include_context=False,
+                    include_url=False,
+                )
+            ]
+
+            logger.warning(
+                "Configuration request validation failed: %s",
+                errors,
+            )
+
             raise HTTPException(
                 status_code=400,
-                detail="Invalid configuration request",
+                detail={
+                    "message": "Invalid configuration request",
+                    "errors": errors,
+                },
             ) from None
 
         if config_request.netrc is not None:
+            logger.warning(
+                    "Request rejected: unexpected netrc credentials"
+                )
             raise HTTPException(
                 status_code=400,
                 detail="Repository credentials are not required",

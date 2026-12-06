@@ -1,8 +1,9 @@
 {
   "repo": {
     "id": 1,
-    "namespace": "manoharkurukuri",
+    "owner": "manoharkurukuri",
     "name": "woodpecker-demo",
+    "full_name": "manoharkurukuri/woodpecker-demo",
     "default_branch": "main",
     "private": true
   },
@@ -15,9 +16,9 @@
   },
   "restart": false,
   "configuration": [
-  {
-    "name": ".drone.jsonnet",
-    "data": "local img = 'alpine:3.22'; { steps: [{ name: 'test', image: img, commands: ['echo Hello from Jsonnet'] }] }"
-  }
-]
+    {
+      "name": ".woodpecker/ci.yaml",
+      "data": "steps:\n  - name: test\n    image: alpine:3.22\n    commands:\n      - echo hello\n"
+    }
+  ]
 }

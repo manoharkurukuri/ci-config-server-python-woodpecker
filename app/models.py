@@ -1,8 +1,8 @@
 import re
 
 from pathlib import PurePosixPath
-
 from pydantic import (
+    AliasChoices,
     BaseModel,
     ConfigDict,
     Field,
@@ -10,7 +10,30 @@ from pydantic import (
 )
 
 
+
 class Repo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: int | None = None
+
+    owner: str = Field(
+        min_length=1,
+        validation_alias=AliasChoices(
+            "owner",
+            "namespace",
+        ),
+    )
+
+    name: str = Field(min_length=1)
+
+    default_branch: str = ""
+
+    private: bool = False
+
+    @property
+    def full_name(self) -> str:
+        return f"{self.owner}/{self.name}"
+
     model_config = ConfigDict(extra="ignore")
 
     id: int | None = None
