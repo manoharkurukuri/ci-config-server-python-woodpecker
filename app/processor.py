@@ -2,8 +2,10 @@ import logging
 
 from pathlib import PurePosixPath
 
+from httpx import request
 from ruamel.yaml.error import YAMLError
 
+from app import settings
 from app.defaults import (
     apply_defaults,
     dump_yaml,
@@ -141,21 +143,29 @@ def process_configuration(
 
     repo_name = request.repo.full_name
 
-    if repo_name not in settings.allowed_repos:
-        logger.info(
-            "Passthrough: repository=%r not allowlisted",
-            repo_name,
-        )
-        return None
-
     files = request.configuration or []
+    
+    if repo_name not in settings.allowed_repos:
 
-    if not files:
-        logger.info(
-            "Passthrough: repository=%r has no files",
+        if any(
+        file.name.endswith(".jsonnet")
+        for file in files
+    ):
+            logger.warning(
+            "Jsonnet repository not allowlisted: %r",
             repo_name,
         )
-        return None
+
+        raise ConfigurationForbidden(
+            "Repository is not authorized for Jsonnet conversion"
+        )
+
+    logger.info(
+        "Passthrough: repository=%r not allowlisted",
+        repo_name,
+    )
+
+    return None
 
     jsonnet_count = sum(
         file.name.endswith(".jsonnet")
