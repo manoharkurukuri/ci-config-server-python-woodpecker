@@ -1,0 +1,6 @@
+step_defaults:
+  pull: false
+
+command_step_defaults:
+  environment:
+    CI_CONFIG_SERVER: "enabled"

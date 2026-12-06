@@ -1,0 +1,23 @@
+{
+  "repo": {
+    "id": 1,
+    "namespace": "manoharkurukuri",
+    "name": "woodpecker-demo",
+    "default_branch": "main",
+    "private": true
+  },
+  "pipeline": {
+    "number": 1,
+    "branch": "main",
+    "event": "push",
+    "commit": "abc123",
+    "ref": "refs/heads/main"
+  },
+  "restart": false,
+  "configuration": [
+  {
+    "name": ".drone.jsonnet",
+    "data": "local img = 'alpine:3.22'; { steps: [{ name: 'test', image: img, commands: ['echo Hello from Jsonnet'] }] }"
+  }
+]
+}

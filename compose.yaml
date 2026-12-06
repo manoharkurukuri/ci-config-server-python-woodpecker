@@ -1,0 +1,64 @@
+name: ci-config-server
+
+services:
+  ci-config-server:
+    image: ci-config-server:1.0.0
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: ci-config-server
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - type: bind
+        source: ./keys/woodpecker-public.pem
+        target: /srv/app/keys/woodpecker-public.pem
+        read_only: true
+        bind:
+          create_host_path: false
+
+    networks:
+      - woodpecker-network
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 768m
+
+    cpus: 1.0
+
+    pids_limit: 64
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen(
+          'http://127.0.0.1:8000/health',
+          timeout=3).read()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  woodpecker-network:
+    external: true
+    name: woodpecker-network
