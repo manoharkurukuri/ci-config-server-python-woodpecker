@@ -143,28 +143,28 @@ def process_configuration(
     repo_name = request.repo.full_name
 
     files = request.configuration or []
-    
+
     if repo_name not in settings.allowed_repos:
 
         if any(
-        file.name.endswith(".jsonnet")
-        for file in files
-    ):
+            file.name.endswith(".jsonnet")
+            for file in files
+        ):
             logger.warning(
-            "Jsonnet repository not allowlisted: %r",
+                "Jsonnet repository not allowlisted: %r",
+                repo_name,
+            )
+
+            raise ConfigurationForbidden(
+                "Repository is not authorized for Jsonnet conversion"
+            )
+
+        logger.info(
+            "Passthrough: repository=%r not allowlisted",
             repo_name,
         )
 
-        raise ConfigurationForbidden(
-            "Repository is not authorized for Jsonnet conversion"
-        )
-
-    logger.info(
-        "Passthrough: repository=%r not allowlisted",
-        repo_name,
-    )
-
-    return None
+        return None
 
     jsonnet_count = sum(
         file.name.endswith(".jsonnet")
