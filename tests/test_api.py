@@ -234,3 +234,69 @@ def test_invalid_json(api):
     )
 
     assert response.status_code == 400
+
+def test_native_woodpecker_signature(api):
+
+    import base64
+    import hashlib
+    import time
+
+    client, private_key = api
+
+    body = make_body()
+
+    label = "woodpecker-ci-extensions"
+
+    digest = base64.b64encode(
+        hashlib.sha256(body).digest()
+    ).decode("ascii")
+
+    content_digest = f"sha-256=:{digest}:"
+
+    created = int(time.time())
+
+    params = (
+        '("@request-target" "content-digest")'
+        f';created={created}'
+        ';alg="ed25519"'
+    )
+
+    signature_base = (
+        '"@request-target": /ciconfig\n'
+        f'"content-digest": {content_digest}\n'
+        f'"@signature-params": {params}'
+    ).encode("ascii")
+
+    signature = base64.b64encode(
+        private_key.sign(signature_base)
+    ).decode("ascii")
+
+    headers = {
+        "Content-Type": "application/json",
+        "Content-Digest": content_digest,
+        "Signature-Input": f"{label}={params}",
+        "Signature": f"{label}=:{signature}:",
+    }
+
+    response = client.post(
+        "/ciconfig",
+        content=body,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    # Reuse the signature with a modified body.
+
+    modified_body = body.replace(
+        b"echo hello",
+        b"echo world",
+    )
+
+    response = client.post(
+        "/ciconfig",
+        content=modified_body,
+        headers=headers,
+    )
+
+    assert response.status_code == 401
