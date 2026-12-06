@@ -138,11 +138,15 @@ def test_unsigned_request(api):
     assert response.status_code == 401
 
 
-def test_signed_request(api):
+@pytest.mark.parametrize("owner_field", ["owner", "namespace"])
+def test_signed_request(api, owner_field):
 
     client, private_key = api
 
-    body = make_body()
+    payload = json.loads(make_body())
+    owner = payload["repo"].pop("namespace")
+    payload["repo"][owner_field] = owner
+    body = json.dumps(payload).encode("utf-8")
 
     response = client.post(
         "/ciconfig",

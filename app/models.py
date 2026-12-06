@@ -34,19 +34,6 @@ class Repo(BaseModel):
     def full_name(self) -> str:
         return f"{self.owner}/{self.name}"
 
-    model_config = ConfigDict(extra="ignore")
-
-    id: int | None = None
-    namespace: str
-    name: str
-    default_branch: str = ""
-    private: bool = False
-
-    @property
-    def full_name(self) -> str:
-        return f"{self.namespace}/{self.name}"
-
-
 class Pipeline(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
