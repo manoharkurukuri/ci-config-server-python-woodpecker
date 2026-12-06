@@ -2,7 +2,6 @@ import logging
 
 from pathlib import PurePosixPath
 
-from httpx import request
 from ruamel.yaml.error import YAMLError
 
 from app import settings
